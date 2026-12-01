@@ -8,7 +8,6 @@ import { CurrentYear } from './current-year'
 export function Footer() {
   return (
     <footer className="on-dark relative overflow-hidden bg-navy-deep text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-blueprint opacity-50" />
 
       <div className="container-wi relative pt-20 pb-10 lg:pt-24">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">

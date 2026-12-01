@@ -61,7 +61,6 @@ export function Hero() {
 
   return (
     <section className="on-dark relative isolate overflow-hidden bg-navy-deep text-white">
-      <div aria-hidden className="absolute inset-0 -z-20 bg-blueprint" />
 
       {/* Image stage — full-bleed backdrop on small screens, a tall architectural slab on desktop. */}
       <div

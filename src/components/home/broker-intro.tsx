@@ -22,7 +22,7 @@ export function BrokerPortrait({ className }: { className?: string }) {
           className="object-cover"
         />
       ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-blueprint p-8 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
           <LogoMark onDark className="size-24 opacity-95" />
           <p className="mt-8 font-display text-2xl font-medium text-white">{name}</p>
           <p className="mt-2 text-eyebrow text-sky">{business.broker.title}</p>

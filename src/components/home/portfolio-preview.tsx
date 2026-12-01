@@ -41,7 +41,6 @@ export function PortfolioPreview({
         dark ? 'on-dark bg-navy-deep text-white' : 'bg-white',
       )}
     >
-      {dark ? <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" /> : null}
       <div className="container-wi">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>

@@ -12,7 +12,6 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
   return (
     <section className="on-dark relative isolate flex min-h-[80svh] items-center overflow-hidden bg-navy-deep pt-36 pb-20 text-white">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" />
       <div className="container-wi">
         <div className="max-w-3xl">
           <Eyebrow tone="light">Something Went Wrong</Eyebrow>

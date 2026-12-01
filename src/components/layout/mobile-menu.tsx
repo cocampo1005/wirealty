@@ -39,7 +39,6 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
           transition={{ duration: reduceMotion ? 0.15 : 0.55, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-blueprint opacity-60" />
 
           <div className="container-wi relative flex h-[4.5rem] shrink-0 items-center justify-between">
             <Link href="/" onClick={onClose} aria-label="Weston International Realty — home">

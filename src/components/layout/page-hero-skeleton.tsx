@@ -11,7 +11,6 @@ export function PageHeroSkeleton({ label = 'Loading' }: { label?: string }) {
         aria-label={label}
         className="on-dark relative isolate overflow-hidden bg-navy-deep pt-36 pb-14 text-white lg:pt-44 lg:pb-16"
       >
-        <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" />
         <div className="container-wi animate-pulse">
           <div className="h-3 w-40 bg-white/15" />
           <div className="mt-8 h-10 w-full max-w-2xl bg-white/10 lg:h-14" />

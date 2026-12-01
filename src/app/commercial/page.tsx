@@ -150,7 +150,6 @@ export default function CommercialPage() {
 
       {/* Who we work with */}
       <section className="on-dark relative isolate overflow-hidden bg-navy-deep text-white section-y">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" />
         <div className="container-wi">
           <Reveal>
             <SectionHeading

@@ -49,9 +49,7 @@ export function PageHero({ eyebrow, title, children, actions, image, size = 'tal
             className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-navy-deep/80 to-transparent"
           />
         </>
-      ) : (
-        <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" />
-      )}
+      ) : null}
 
       <div className="container-wi">
         <div className="max-w-4xl">

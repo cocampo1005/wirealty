@@ -161,7 +161,6 @@ export default function PropertyManagementPage() {
 
       {/* Process */}
       <section className="on-dark relative isolate overflow-hidden bg-navy-deep text-white section-y">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" />
         <div className="container-wi">
           <Reveal>
             <SectionHeading eyebrow="The Process" index="04" title="How the Management Process Works" tone="light" className="max-w-3xl">

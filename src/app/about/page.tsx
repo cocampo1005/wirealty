@@ -241,7 +241,6 @@ export default function AboutPage() {
 
       {/* Approach & values */}
       <section className="on-dark relative isolate overflow-hidden bg-navy-deep text-white section-y">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-blueprint" />
         <div className="container-wi">
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
             <Reveal className="lg:col-span-5">

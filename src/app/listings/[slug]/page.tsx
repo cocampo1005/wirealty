@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { ArrowLeft, Phone } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { business, primaryPhone } from '@/content/business'
 import { getArea } from '@/content/communities'
 import {
@@ -15,6 +15,7 @@ import {
   statusLabel,
   streetAddress,
 } from '@/lib/properties/labels'
+import { loadListing } from '@/lib/properties/load-listing'
 import { getPropertyRepository } from '@/lib/properties/repository'
 import { listingsHref } from '@/lib/properties/search-params'
 import { slugify } from '@/lib/properties/search'
@@ -25,25 +26,37 @@ import { ClosingCta } from '@/components/layout/closing-cta'
 import { PageHero } from '@/components/layout/page-hero'
 import { PageHeroSkeleton } from '@/components/layout/page-hero-skeleton'
 import { FavoriteButton } from '@/components/listings/favorite-button'
+import { ListingsUnavailable } from '@/components/listings/listings-states'
+import { MobileInquiryBar } from '@/components/listings/mobile-inquiry-bar'
+import { ListingDetailNotice, ListingFirmCredit } from '@/components/listings/mls-notices'
 import { PropertyCard } from '@/components/listings/property-card'
 import { PropertyGallery } from '@/components/listings/property-gallery'
 import { LocatorMap } from '@/components/maps/locator-map'
 import { ArrowLink } from '@/components/ui/arrow-link'
-import { Button } from '@/components/ui/button'
 import { SampleNotice } from '@/components/ui/sample-badge'
 
 type Props = PageProps<'/listings/[slug]'>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const property = await getPropertyRepository().getBySlug(slug)
-  if (!property) return { title: 'Listing Not Found', robots: { index: false } }
+  const lookup = await loadListing(slug)
+  if (lookup.status === 'unavailable') return { title: 'Property Listing', robots: { index: false } }
+  if (lookup.status === 'not-found') return { title: 'Listing Not Found', robots: { index: false } }
+  const { property } = lookup
   const title = propertyTitle(property)
+  const description = [
+    `${propertyTypeLabels[property.propertyType]} ${statusLabel(property).toLowerCase()} in ${property.address.city}.`,
+    property.summary,
+  ]
+    .filter(Boolean)
+    .join(' ')
   return pageMetadata({
+    // propertyTitle never contains a withheld address.
     title: `${title} — ${property.address.city}, ${property.address.state}`,
-    description: `${propertyTypeLabels[property.propertyType]} ${statusLabel(property).toLowerCase()} in ${property.address.city}. ${property.summary}`,
+    description,
     path: `/listings/${property.slug}`,
-    image: property.media[0]?.src,
+    // MLS photos are not republished to social platforms; the site's own image is used instead.
+    image: property.source === 'mls' ? undefined : property.media[0]?.src,
     // Sample fixtures must never be indexed.
     noindex: property.source === 'fixture',
   })
@@ -63,11 +76,15 @@ export default function ListingPage({ params }: Props) {
 
 async function ListingDetail({ params }: Pick<Props, 'params'>) {
   const { slug } = await params
-  const repository = getPropertyRepository()
-  const property = await repository.getBySlug(slug)
-  if (!property) notFound()
+  const lookup = await loadListing(slug)
+  if (lookup.status === 'unavailable') return <ListingsUnavailable reason={lookup.reason} />
+  if (lookup.status === 'not-found') notFound()
+  const { property } = lookup
 
-  const related = await repository.getRelated(property, 3)
+  // Related listings are a nice-to-have: never fail the page over them.
+  const related = await getPropertyRepository()
+    .getRelated(property, 3)
+    .catch(() => [])
   const title = propertyTitle(property)
   const facts = keyFacts(property)
   const specs = detailFacts(property)
@@ -82,10 +99,7 @@ async function ListingDetail({ params }: Pick<Props, 'params'>) {
         title={title}
         size="compact"
       >
-        <p>
-          {property.title ? `${streetAddress(property)}, ` : ''}
-          {cityLine(property)}
-        </p>
+        <p>{[property.title && streetAddress(property), cityLine(property)].filter(Boolean).join(', ')}</p>
       </PageHero>
 
       <article className="bg-white pt-6 pb-20 lg:pt-8 lg:pb-28">
@@ -122,6 +136,7 @@ async function ListingDetail({ params }: Pick<Props, 'params'>) {
               <p className="mt-3 font-display text-[clamp(1.875rem,1.4rem+2vw,3rem)] leading-none font-medium text-navy-deep">
                 {priceLabel(property)}
               </p>
+              <ListingFirmCredit property={property} className="mt-4" />
             </div>
             {facts.length > 0 ? (
               <dl className="flex flex-wrap gap-x-10 gap-y-4">
@@ -142,7 +157,10 @@ async function ListingDetail({ params }: Pick<Props, 'params'>) {
                 <h2 id="listing-about" className="text-display-md text-navy-deep">
                   About This Property
                 </h2>
-                <p className="mt-6 text-lead text-ink">{property.summary}</p>
+                {property.summary ? <p className="mt-6 text-lead text-ink">{property.summary}</p> : null}
+                {property.description.length === 0 ? (
+                  <p className="mt-6 text-slate">Contact us for more information about this property.</p>
+                ) : null}
                 <div className="mt-5 space-y-4 text-slate">
                   {property.description.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
@@ -199,8 +217,12 @@ async function ListingDetail({ params }: Pick<Props, 'params'>) {
                   <div className="flex flex-col justify-center p-6 sm:pl-0">
                     <p className="font-display text-2xl font-semibold text-navy-deep">{property.address.city}</p>
                     <p className="mt-1 text-slate">
-                      {streetAddress(property)}
-                      <br />
+                      {streetAddress(property) ? (
+                        <>
+                          {streetAddress(property)}
+                          <br />
+                        </>
+                      ) : null}
                       {cityLine(property)}
                     </p>
                     {property.address.county ? <p className="mt-1 text-sm text-slate">{property.address.county}</p> : null}
@@ -216,26 +238,18 @@ async function ListingDetail({ params }: Pick<Props, 'params'>) {
                 </div>
               </section>
 
-              {/* MLS attribution — populated by the listing source once connected */}
-              <section aria-label="Listing attribution" className="mt-14 border-t border-line pt-6 text-xs leading-relaxed text-slate">
-                {property.attribution ? (
-                  <>
-                    <p>
-                      {property.attribution.mlsName} #{property.attribution.mlsNumber}
-                      {property.attribution.listingOffice ? ` · Listing courtesy of ${property.attribution.listingOffice}` : ''}
-                      {property.attribution.listingAgent ? ` (${property.attribution.listingAgent})` : ''}
-                      {property.attribution.lastUpdated ? ` · Updated ${property.attribution.lastUpdated}` : ''}
-                    </p>
-                    {property.attribution.disclaimer ? <p className="mt-2">{property.attribution.disclaimer}</p> : null}
-                  </>
-                ) : (
-                  <p>
-                    {property.source === 'fixture'
-                      ? 'Sample data for development purposes only. MLS attribution, listing office and required disclaimers will appear here once the MLS integration is connected.'
-                      : `Information is believed to be reliable but is not guaranteed and should be independently verified. Presented by ${business.name}.`}
-                  </p>
-                )}
-              </section>
+              {/* MLS attribution and required notices */}
+              {property.source === 'mls' ? (
+                <div className="mt-14 border-t border-line pt-6">
+                  <ListingDetailNotice property={property} />
+                </div>
+              ) : (
+                <p className="mt-14 border-t border-line pt-6 text-xs leading-relaxed text-slate">
+                  {property.source === 'fixture'
+                    ? 'Sample data for development purposes only. MLS attribution, listing office and required disclaimers appear here for live MLS listings.'
+                    : `Information is believed to be reliable but is not guaranteed and should be independently verified. Presented by ${business.name}.`}
+                </p>
+              )}
             </div>
 
             {/* Inquiry */}
@@ -261,20 +275,8 @@ async function ListingDetail({ params }: Pick<Props, 'params'>) {
             </aside>
           </div>
         </div>
-        {/* Sticky inquiry actions on small screens */}
-        <div className="on-light sticky bottom-0 z-40 mt-14 flex gap-px border-t border-line bg-line pb-[env(safe-area-inset-bottom)] lg:hidden">
-          <a
-            href={`tel:${primaryPhone.e164}`}
-            className="inline-flex h-14 flex-1 items-center justify-center gap-2.5 bg-white text-label text-navy-deep"
-          >
-            <Phone aria-hidden className="size-4" strokeWidth={1.75} />
-            Call
-          </a>
-          <Button href="#inquire" className="h-14 flex-[2]">
-            Request Information
-          </Button>
-        </div>
-
+        {/* Sticky inquiry actions on small screens — steps aside for MLS photos and attribution */}
+        <MobileInquiryBar phoneHref={`tel:${primaryPhone.e164}`} />
       </article>
 
       {related.length > 0 ? (

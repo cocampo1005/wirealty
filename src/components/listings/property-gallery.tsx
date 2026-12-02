@@ -39,9 +39,13 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
   const [lead, ...rest] = images
   const thumbs = rest.slice(0, 2)
   const remaining = images.length - 1 - thumbs.length
+  // MIAMI watermarks and notices on MLS photos must never be covered
+  // (Data License Schedule C §3): counters and links sit outside the photos.
+  const clearPhotos = images.some((image) => image.remote)
 
   return (
-    <div>
+    // Marked so the phone inquiry bar never covers MLS photos (see mobile-inquiry-bar.tsx).
+    <div data-mls-protected={clearPhotos || undefined}>
       {/* Mobile: swipeable carousel */}
       <div className="relative lg:hidden">
         <ul
@@ -60,17 +64,25 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
               >
                 <Image
                   src={image.src}
+                  unoptimized={image.remote}
                   alt={image.alt}
                   fill
                   sizes="100vw"
                   loading={i === 0 ? 'eager' : 'lazy'}
-                  className="object-cover"
+                  className={image.remote ? 'object-contain' : 'object-cover'}
                 />
               </button>
             </li>
           ))}
         </ul>
-        <p className="pointer-events-none absolute right-3 bottom-3 bg-navy-deep/85 px-3 py-1.5 text-[0.75rem] font-semibold tracking-[0.1em] text-white">
+        <p
+          className={cn(
+            'text-[0.75rem] font-semibold tracking-[0.1em]',
+            clearPhotos
+              ? 'px-5 pt-2 text-right text-slate'
+              : 'pointer-events-none absolute right-3 bottom-3 bg-navy-deep/85 px-3 py-1.5 text-white',
+          )}
+        >
           {slide + 1} / {images.length}
         </p>
       </div>
@@ -95,12 +107,23 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                 onOpen={(el) => open(i + 1, el)}
                 className="h-full"
                 sizes="(min-width: 1344px) 410px, 33vw"
-                overlay={i === thumbs.length - 1 && remaining > 0 ? `+${remaining} more` : undefined}
+                overlay={!clearPhotos && i === thumbs.length - 1 && remaining > 0 ? `+${remaining} more` : undefined}
               />
             ))}
           </div>
         ) : null}
       </div>
+      {clearPhotos && remaining > 0 ? (
+        <div className="mt-3 hidden justify-end lg:flex">
+          <button
+            type="button"
+            onClick={(event) => open(thumbs.length + 1, event.currentTarget)}
+            className="min-h-11 text-label text-navy-deep underline underline-offset-4 hover:text-brand-blue"
+          >
+            View all {images.length} photos
+          </button>
+        </div>
+      ) : null}
 
       <Lightbox images={images} index={lightboxIndex} title={title} onChange={setLightboxIndex} onClose={close} />
     </div>
@@ -127,13 +150,18 @@ function GalleryTile({ image, label, onOpen, className, sizes, preload, overlay 
     >
       <Image
         src={image.src}
+        unoptimized={image.remote}
         alt={image.alt}
         fill
         sizes={sizes}
         preload={preload}
-        className="object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.035]"
+        className={
+          image.remote
+            ? 'object-contain'
+            : 'object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.035]'
+        }
       />
-      {overlay ? (
+      {image.remote ? null : overlay ? (
         <span className="absolute inset-0 flex items-center justify-center bg-navy-deep/60 text-label text-white">
           {overlay}
         </span>
@@ -216,7 +244,8 @@ function LightboxDialog({ images, index, title, onChange, onClose }: LightboxPro
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={image.src}
-            className="absolute inset-0 mx-4 mb-4 sm:mx-20"
+            // Side margins keep the navigation buttons clear of the photo.
+            className="absolute inset-0 mx-16 mb-4 sm:mx-20"
             initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
@@ -224,6 +253,7 @@ function LightboxDialog({ images, index, title, onChange, onClose }: LightboxPro
           >
             <Image
               src={image.src}
+              unoptimized={image.remote}
               alt={image.alt}
               fill
               sizes="(min-width: 640px) calc(100vw - 10rem), calc(100vw - 2rem)"

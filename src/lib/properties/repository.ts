@@ -1,5 +1,6 @@
-import { showSampleContent } from '@/lib/site-mode'
+import { MlsPropertyRepository } from '@/lib/mls/mls-repository'
 import { fixtureProperties } from './fixtures'
+import { resolveListingSource } from './listing-source'
 import { searchProperties } from './search'
 import type { Property, PropertyRepository, PropertySearchFilters, PropertySearchResult } from './types'
 
@@ -7,11 +8,12 @@ import type { Property, PropertyRepository, PropertySearchFilters, PropertySearc
  * Listing data access.
  *
  * Routes and components call `getPropertyRepository()` and depend only on the
- * `PropertyRepository` interface. To connect an MLS feed later:
- *   1. write `class MlsPropertyRepository implements PropertyRepository`
- *      that maps the provider's records into the normalized `Property` shape;
- *   2. return it from `getPropertyRepository()` when its credentials are set.
- * Nothing else in the application needs to change. See MLS_INTEGRATION.md.
+ * `PropertyRepository` interface. The source is chosen by `LISTINGS_SOURCE`
+ * (see listing-source.ts):
+ *   - bridge   → MlsPropertyRepository (live MIAMI IDX data, lib/mls/)
+ *   - fixtures → development fixtures (sample-content mode only)
+ *   - none     → empty repository ("search is being connected")
+ * See MLS_INTEGRATION.md.
  */
 
 /** Serves the development fixtures. Only ever used in sample-content mode. */
@@ -71,8 +73,18 @@ class EmptyPropertyRepository implements PropertyRepository {
 
 let repository: PropertyRepository | undefined
 
+function createRepository(): PropertyRepository {
+  switch (resolveListingSource()) {
+    case 'bridge':
+      return new MlsPropertyRepository()
+    case 'fixtures':
+      return new FixturePropertyRepository()
+    default:
+      return new EmptyPropertyRepository()
+  }
+}
+
 export function getPropertyRepository(): PropertyRepository {
-  // Future: if MLS credentials are configured, return the MLS repository here.
-  repository ??= showSampleContent ? new FixturePropertyRepository() : new EmptyPropertyRepository()
+  repository ??= createRepository()
   return repository
 }

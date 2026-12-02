@@ -25,6 +25,7 @@ npm run dev          # http://localhost:3000
 | `npm start` | Serves the production build (`PORT` env var sets the port) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generates route types and runs `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest, synthetic data only — no MLS records) |
 | `npm run build:map` | Regenerates the regional map geometry from U.S. Census data |
 
 ## Environment variables
@@ -38,6 +39,16 @@ Copy `.env.example` to `.env.local`. Nothing is required to run locally.
 | `RESEND_API_KEY` | Server-only key for inquiry email delivery ([Resend](https://resend.com)). |
 | `INQUIRY_FROM_EMAIL` | Verified sender, e.g. `Weston International Realty <website@wirealty.us>`. |
 | `INQUIRY_TO_EMAIL` | Recipient. Defaults to the email in `src/content/business.ts`. |
+| `LISTINGS_SOURCE` | `bridge` enables live MIAMI IDX listings; `fixtures` forces development fixtures. Unset: fixtures in development, none on the public site. Credentials alone never enable live data. |
+| `BRIDGE_SERVER_TOKEN` | Server-only Bridge Interactive server token. Runtime variable — set it in the hosting panel, never in source control. |
+| `BRIDGE_DATASET_ID` | `miamire` |
+| `BRIDGE_API_BASE_URL` | `https://api.bridgedataoutput.com/api/v2/OData` |
+| `MLS_ALLOWED_HOSTS` | Hosts licensed to show MLS data in production (default `wirealty.us`). MLS data is withheld on any other host, e.g. Hostinger temporary URLs. In development only `localhost:3000` / `127.0.0.1:3000` receive it. |
+| `CLIENT_IP_HEADER` / `TRUSTED_PROXY_COUNT` | Header the hosting proxy sets with the visitor address, used for rate limiting. Leave unset until verified (`MLS_INTEGRATION.md` §7). |
+| `MLS_HOST_HEADER` | `host` (default) or `x-forwarded-host`, only if the proxy overwrites that header. |
+| `PROXY_DIAGNOSTICS_KEY` | Temporarily enables `/api/diagnostics/proxy` for that verification. Remove afterwards. |
+
+To try live MLS data locally, put `LISTINGS_SOURCE=bridge` and `NEXT_PUBLIC_SHOW_SAMPLE_CONTENT=false` in `.env.development.local` (git-ignored, read by `next dev` only), keep the `BRIDGE_*` values in `.env.local`, and run `npx next dev -p 3000 -H 127.0.0.1`. See `MLS_INTEGRATION.md` §1.
 
 `NEXT_PUBLIC_*` values are inlined at **build** time — rebuild after changing them.
 
@@ -165,7 +176,7 @@ Also confirm before launch: `NEXT_PUBLIC_SITE_URL` is the final origin, redirect
 | Item | Status |
 |---|---|
 | Inquiry email delivery | Not configured — needs `RESEND_API_KEY` + `INQUIRY_FROM_EMAIL` (or another provider) |
-| MLS listing feed | Not selected / not connected — see `MLS_INTEGRATION.md` |
+| MLS listing feed | Bridge Interactive (MIAMI IDX) implemented and tested locally; **not enabled in production** until compliance review — see `MLS_INTEGRATION.md` |
 | Street-level listing maps | Not included — choose a map provider together with the MLS feed |
 | Analytics | None installed (update the privacy policy if added) |
 | Brand logo file | Header uses the authentic mark + a Cinzel wordmark; an outlined logo SVG is needed (see verification doc) |

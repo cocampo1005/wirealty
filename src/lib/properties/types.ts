@@ -16,7 +16,7 @@ export type CommercialPropertyType =
   | 'office'
   | 'mixed-use'
 
-export type ResidentialPropertyType = 'single-family' | 'condo' | 'townhouse'
+export type ResidentialPropertyType = 'single-family' | 'condo' | 'townhouse' | 'apartment'
 
 export type PropertyType = CommercialPropertyType | ResidentialPropertyType
 
@@ -29,7 +29,7 @@ export type PropertyStatus = 'active' | 'pending' | 'sold' | 'leased' | 'off-mar
  * Where a record came from. Drives labeling and publishing rules:
  * - fixture: development-only sample data — never shown on the public site
  * - curated: entered by hand by the brokerage (featured opportunities)
- * - mls:     supplied by the future MLS integration
+ * - mls:     supplied by the MLS integration (Bridge Interactive, MIAMI IDX)
  */
 export type PropertySource = 'fixture' | 'curated' | 'mls'
 
@@ -54,14 +54,21 @@ export interface PropertyImage {
   alt: string
   width: number
   height: number
+  /**
+   * Served as-is from the provider's host (MLS photos). Skips image
+   * optimization so the site never stores or alters licensed photographs.
+   */
+  remote?: boolean
 }
 
 export interface PropertyPrice {
   amount: number
   /** Present for leases: the period the amount applies to. */
-  period?: 'month' | 'year'
+  period?: 'week' | 'month' | 'year'
   /** Commercial leases are often quoted per square foot per year. */
   perSqFt?: boolean
+  /** Set when a listing offers more than one arrangement, to say which this price is for. */
+  qualifier?: 'sale'
 }
 
 /** Residential facts. All optional — sources differ in what they supply. */
@@ -91,14 +98,27 @@ export interface CommercialDetails {
   leaseType?: string
 }
 
-/** Attribution an MLS typically requires next to its data. Filled by the MLS provider. */
+/** Attribution an MLS requires next to its data. Filled by the MLS provider. */
 export interface MlsAttribution {
   mlsName: string
   mlsNumber: string
   listingOffice?: string
+  /** Listing firm's phone, shown with the firm name (MIAMI MLS Rules §30.6.12). */
+  listingOfficePhone?: string
+  /** Attribution contact selected by the listing brokerage (Schedule A §9): a phone or email. */
+  selectedContact?: string
   listingAgent?: string
   disclaimer?: string
   lastUpdated?: string
+}
+
+/**
+ * Whether a listing is offered for sale, for lease, or both. Both false means
+ * the source did not say (some MLS commercial records carry no flag).
+ */
+export interface PropertyAvailability {
+  sale: boolean
+  lease: boolean
 }
 
 export interface Property {
@@ -113,8 +133,17 @@ export interface Property {
   title?: string
   address: PropertyAddress
   coordinates?: GeoPoint
+  /**
+   * When the owner has withheld the address from internet display, the
+   * street address and coordinates are removed at the source and this is true.
+   */
+  addressHidden?: boolean
   /** Omitted when the price is not publishable ("Price upon request"). */
   price?: PropertyPrice
+  /** Shown instead of a price when one cannot be published, e.g. "Contact for lease rate". */
+  priceNote?: string
+  /** Sale and lease availability, kept independently (commercial listings can offer both). */
+  availability?: PropertyAvailability
   summary: string
   description: string[]
   highlights: string[]
@@ -156,7 +185,12 @@ export interface PropertySearchResult {
   total: number
   page: number
   pageSize: number
+  /** Pages that can actually be requested (providers may cap deep paging). */
   pageCount: number
+  /** Set when only the first N matches are reachable through paging. */
+  reachableTotal?: number
+  /** ISO time the data was retrieved from the provider. */
+  retrievedAt?: string
 }
 
 export interface PropertyLocationOption {

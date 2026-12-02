@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils/cn'
 import { RegionMap } from '@/components/maps/region-map'
 import { SampleBadge } from '@/components/ui/sample-badge'
 import { FavoriteButton } from './favorite-button'
+import { ListingCourtesy } from './mls-notices'
 
 /**
  * Map view: numbered pins on the regional map, synchronized with a compact
@@ -94,6 +95,8 @@ export default function ListingsMapView({ properties }: { properties: Property[]
           const title = propertyTitle(property)
           const cover = property.media[0]
           const active = property.id === activeId
+          // MLS photos must not be covered (Schedule C §3): the pin number sits beside them.
+          const clearPhoto = property.source === 'mls'
           return (
             <li
               key={property.id}
@@ -110,7 +113,8 @@ export default function ListingsMapView({ properties }: { properties: Property[]
               <span
                 aria-hidden
                 className={cn(
-                  'absolute top-5 left-0 z-10 inline-flex size-7 items-center justify-center text-[0.75rem] font-bold text-white transition-colors',
+                  'inline-flex size-7 shrink-0 items-center justify-center text-[0.75rem] font-bold text-white transition-colors',
+                  clearPhoto ? 'relative' : 'absolute top-5 left-0 z-10',
                   active ? 'bg-brand-red' : 'bg-navy-deep',
                 )}
               >
@@ -118,7 +122,14 @@ export default function ListingsMapView({ properties }: { properties: Property[]
               </span>
               <div className="relative aspect-[4/3] w-32 shrink-0 overflow-hidden bg-mist-deep sm:w-48">
                 {cover ? (
-                  <Image src={cover.src} alt={cover.alt} fill sizes="(min-width: 640px) 192px, 128px" className="object-cover" />
+                  <Image
+                    src={cover.src}
+                    alt={cover.alt}
+                    fill
+                    unoptimized={cover.remote}
+                    sizes="(min-width: 640px) 192px, 128px"
+                    className={cover.remote ? 'object-contain' : 'object-cover'}
+                  />
                 ) : null}
               </div>
               <div className="min-w-0 flex-1 pr-12">
@@ -133,6 +144,7 @@ export default function ListingsMapView({ properties }: { properties: Property[]
                   </Link>
                 </h3>
                 <p className="mt-1 text-sm text-slate">{cityLine(property)}</p>
+                <ListingCourtesy property={property} className="mt-0.5" />
                 <p className="mt-2 font-semibold text-navy-deep">{priceLabel(property)}</p>
               </div>
               <FavoriteButton

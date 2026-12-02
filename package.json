@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "build:map": "node scripts/build-map-data.mjs",
-    "dev:webpack": "next dev --webpack"
+    "dev:webpack": "next dev --webpack",
+    "test": "vitest run"
   },
   "dependencies": {
     "@next/swc-wasm-nodejs": "16.4.6",
@@ -31,7 +32,8 @@
     "d3-geo": "^3.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "shapefile": "^0.6.6"
+    "shapefile": "^0.6.6",
+    "vitest": "^3.2.7"
   },
   "engines": {
     "node": ">=20.9.0"

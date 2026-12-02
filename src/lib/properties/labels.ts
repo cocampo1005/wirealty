@@ -23,6 +23,7 @@ export const residentialTypeLabels: Record<ResidentialPropertyType, string> = {
   'single-family': 'Single-Family Home',
   condo: 'Condo',
   townhouse: 'Townhouse',
+  apartment: 'Apartment',
 }
 
 export const propertyTypeLabels: Record<PropertyType, string> = {
@@ -68,16 +69,21 @@ const statusLabels: Record<PropertyStatus, string> = {
 
 /** Card/detail status: active listings show their intent, others their status. */
 export function statusLabel(property: Property): string {
-  return property.status === 'active'
-    ? intentLabel(property.intent, property.category)
-    : statusLabels[property.status]
+  if (property.status !== 'active') return statusLabels[property.status]
+  const availability = property.availability
+  if (availability?.sale && availability.lease) return 'For Sale or Lease'
+  // The source did not state sale or lease, so neither is claimed.
+  if (availability && !availability.sale && !availability.lease) return 'Available'
+  return intentLabel(property.intent, property.category)
 }
 
 export function propertyTitle(property: Property): string {
   return property.title ?? streetAddress(property)
 }
 
+/** Street address, or an empty string when the owner has withheld it from display. */
 export function streetAddress(property: Property): string {
+  if (property.addressHidden) return ''
   const { line1, unit } = property.address
   return unit ? `${line1}, ${unit}` : line1
 }
@@ -90,9 +96,11 @@ export function cityLine(property: Property): string {
 /** "$4,850,000", "$3,400 / mo", "$38 / sq ft / yr" or "Price upon request". */
 export function priceLabel(property: Property): string {
   const price = property.price
-  if (!price) return 'Price upon request'
+  if (!price) return property.priceNote ?? 'Price upon request'
   const amount = formatCurrency(price.amount)
   if (price.perSqFt) return `${amount} / sq ft / yr`
+  if (price.qualifier === 'sale') return `${amount} sale price`
+  if (price.period === 'week') return `${amount} / wk`
   if (price.period === 'month') return `${amount} / mo`
   if (price.period === 'year') return `${amount} / yr`
   return amount

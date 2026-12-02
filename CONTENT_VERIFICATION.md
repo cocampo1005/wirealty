@@ -68,8 +68,45 @@ Three **sample** entries built from development fixtures; hidden publicly. Suppl
 ## 6. Listings
 
 - The 14 properties in `src/lib/properties/fixtures.ts` are **fictional development data** with deliberately fake street names. They never appear on the public site and are excluded from the sitemap.
-- The public Listings page shows an "online property search is being connected" message until an MLS feed is integrated (`MLS_INTEGRATION.md`).
-- The current website embeds an MLS Matrix IDX frame. Decide whether to keep an interim embed/link until the new integration is ready.
+- Live MIAMI IDX listings via Bridge Interactive are implemented but **off** on the public site until `LISTINGS_SOURCE=bridge` is set after the review below. Until then the Listings page shows "online property search is being connected".
+- The current website embeds an MLS Matrix IDX frame. Decide whether to keep it until the new integration is approved.
+
+### 6a. MLS compliance — blocks publishing live listings
+
+Reviewed against the MIAMI REALTORS® Data License Agreement (updated May 14, 2024) **Schedules A, B and C as supplied** — not yet against the executed Bridge copy — and the public MIAMI MLS Rules §30 (updated August 21, 2025). Details: `MLS_INTEGRATION.md` §5–§9. Wording: `src/content/mls-compliance.ts` (`confirmed: false`).
+
+**Implemented and checked**
+
+| Item | Requirement | Status |
+|---|---|---|
+| Courtesy statement | Sched. A §9: "This listing is courtesy of [firm]", average/median listing font, readily visible, prominent | Done — exact wording; same size as listing data; next to price on detail pages |
+| Selected attribution fields | Sched. A §9: office/agent phone or email if selected by the listing brokerage | Done — `MIAMIRE_AttributionContact` shown when present, plus firm phone (Rules §30.6.12) |
+| Accuracy notice | Sched. C §2 | Done — "…not guaranteed accurate by MIAMI REALTORS®." |
+| Watermarks / notices on photos | Sched. C §3: may not delete, cover or alter | Done — photos served unaltered from MLS hosts, shown whole, no UI on top of them; the phone sticky bar steps aside while MLS photos or notices are under it |
+| Address and listing opt-outs | Sched. A §3, Rules §30.6.3 | Done — live leak audit found 0 occurrences in HTML, metadata, JSON-LD, API, console, logs |
+| Refresh | Sched. A §5 (24 h), Rules §30.6.5 (12 h) | Done — maximum data age 10 minutes; no browser/CDN/disk caching |
+| Licensed domain only | Sched. A §7, Sched. B §1–2 | Done — `MLS_ALLOWED_HOSTS` guard (default `wirealty.us`) |
+| Anti-scraping, no redistribution | Sched. A §1, §6 | Done — rate limits, request budget, same-origin favorites API, no MLS sitemap or social images |
+| Statuses | Standard IDX | Active only |
+
+**Needs confirmation before launch**
+
+| # | Item | Action |
+|---|---|---|
+| 6a.1 | **Copyright statement — the schedules differ.** Sched. A §10: "Copyright Southeast Florida Multiple Listing Service © YYYY" (or "Copyright SEFMLS © YYYY") … "All other use is strictly prohibited, is a violation of the terms of use, and may violate federal and state law." Sched. C §3: "Copyright Southeast Florida MLS a/k/a SEFMLS © YYYY" … "All other use is strictly prohibited and may be a violation of federal and state law." | Ask MIAMI (MLSIDX@miamire.com) for the exact text. Schedule C's version is displayed as an interim choice only; both are stored verbatim (`copyrightStatements`). |
+| 6a.2 | Executed agreement | Obtain and archive the signed Bridge copy; confirm Schedules A–C match the reviewed text. Review main agreement §III.B/§III.C (licensed data, generative-AI restrictions, secure access, 24-hour incident notice). |
+| 6a.3 | Website notice (Sched. A §7, Rules §30.6.1) | Confirm MIAMI has written notice of the website and monitoring access. |
+| 6a.4 | Schedule B domain and subdomains | Declared domain `wirealty.us`. Decide on `www.wirealty.us`: redirect to the apex, or disclose it in Schedule B and add it to `MLS_ALLOWED_HOSTS`. Undisclosed subdomains are a material breach. |
+| 6a.5 | **Quarterly reports** (Sched. B §3) | Due within 10 calendar days of quarter end: Jan 10, Apr 10, Jul 10, Oct 10 — websites, subdomains, IP addresses, on MIAMI's current form. Assign an owner and calendar reminders. Keep the Bridge dashboard accurate (Sched. B §14). |
+| 6a.6 | Technology provider | "No Third Party Vendor" form was selected — confirm whether Solid Code Solutions must be named or approved. |
+| 6a.7 | Listing agent name | Shown with the firm (Rules §30.7.5 "may require"). Confirm it is wanted. |
+| 6a.8 | Statuses | Confirm whether standard IDX may show Pending / Under Contract / Coming Soon / Sold. |
+| 6a.9 | Phone sticky bar | **Resolved in code.** The bar hides whenever MLS photos, attribution or notices reach it, and is verified live at 390 px with no overlap while visible. Nothing to confirm with MIAMI unless they ask. |
+| 6a.10 | Display broker line and corrections contact | "Presented by Weston International Realty, Licensed Real Estate Broker, Florida." and `gocampo@wirealty.us`. Add the license number if required. |
+| 6a.11 | Incident response | If the Bridge token is exposed: rotate it in Bridge and notify MIAMI within 24 hours (main agreement). Name the responsible person. |
+| 6a.12 | Hostinger proxy headers | Before enabling MLS data, run the verification procedure in `MLS_INTEGRATION.md` §7 (temporary `PROXY_DIAGNOSTICS_KEY`). Confirm `Host` is `wirealty.us`, or set `MLS_HOST_HEADER`; MLS data stays hidden until one matches. Set `CLIENT_IP_HEADER` only if a proxy-set header is confirmed. Until then, per-visitor limits are best effort. Remove the key afterwards. |
+
+Set `confirmed: true` in `src/content/mls-compliance.ts` only after 6a.1–6a.3 are resolved.
 
 ## 7. Service copy — `src/content/services.ts`
 

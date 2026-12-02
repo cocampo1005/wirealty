@@ -32,31 +32,46 @@ function first(value: string | string[] | undefined): string | undefined {
   return v?.trim() || undefined
 }
 
-function positiveNumber(value: string | undefined): number | undefined {
-  if (!value) return undefined
+/** Positive number no larger than `max` (rejects junk and absurd values). */
+function positiveNumber(value: string | undefined, max: number): number | undefined {
+  if (!value || value.length > 12) return undefined
   const n = Number(value)
-  return Number.isFinite(n) && n > 0 ? n : undefined
+  return Number.isFinite(n) && n > 0 && n <= max ? n : undefined
+}
+
+const LOCATION_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+){0,6}$/
+
+/** Free text: letters, digits and basic address punctuation only, trimmed to 80 characters. */
+function cleanQuery(value: string | undefined): string | undefined {
+  const cleaned = value
+    ?.normalize('NFKC')
+    .replace(/[^\p{L}\p{N}\s#.,'&-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80)
+  return cleaned || undefined
 }
 
 export function parseListingsQuery(params: RawSearchParams): ListingsQuery {
   const category = first(params.category)
   const intent = first(params.intent)
   const sort = first(params.sort)
-  const types = first(params.type)?.split(',').filter(isPropertyType)
-  const page = positiveNumber(first(params.page))
+  const types = first(params.type)?.split(',').slice(0, 10).filter(isPropertyType)
+  const page = positiveNumber(first(params.page), 10_000)
+  const location = first(params.location)?.toLowerCase()
 
   const filters: PropertySearchFilters = {
     category: category === 'commercial' || category === 'residential' ? (category as PropertyCategory) : undefined,
     intent: intent === 'sale' || intent === 'lease' ? (intent as ListingIntent) : undefined,
     propertyTypes: types?.length ? types : undefined,
-    location: first(params.location)?.toLowerCase(),
-    query: first(params.q)?.slice(0, 80),
-    minPrice: positiveNumber(first(params.minPrice)),
-    maxPrice: positiveNumber(first(params.maxPrice)),
-    minBedrooms: positiveNumber(first(params.beds)),
-    minBathrooms: positiveNumber(first(params.baths)),
-    minSqFt: positiveNumber(first(params.minSqft)),
-    minUnits: positiveNumber(first(params.minUnits)),
+    location: location && LOCATION_SLUG.test(location) ? location : undefined,
+    query: cleanQuery(first(params.q)),
+    minPrice: positiveNumber(first(params.minPrice), 1_000_000_000),
+    maxPrice: positiveNumber(first(params.maxPrice), 1_000_000_000),
+    minBedrooms: positiveNumber(first(params.beds), 20),
+    minBathrooms: positiveNumber(first(params.baths), 20),
+    minSqFt: positiveNumber(first(params.minSqft), 10_000_000),
+    minUnits: positiveNumber(first(params.minUnits), 10_000),
     sort: SORTS.includes(sort as PropertySort) ? (sort as PropertySort) : undefined,
     page: page ? Math.floor(page) : undefined,
   }

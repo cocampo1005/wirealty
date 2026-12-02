@@ -23,6 +23,8 @@ interface ListingsShellProps {
   filters: PropertySearchFilters
   view: ListingsView
   total: number
+  /** Set when deep paging is capped by the provider: only this many matches can be browsed. */
+  reachableTotal?: number
   /** Server-rendered results. */
   children: ReactNode
 }
@@ -60,7 +62,13 @@ function activeChips(filters: PropertySearchFilters): Chip[] {
  * switch and saved searches. All state lives in the URL — every control
  * simply navigates to the matching /listings query.
  */
-export function ListingsShell({ filters: appliedFilters, view: appliedView, total, children }: ListingsShellProps) {
+export function ListingsShell({
+  filters: appliedFilters,
+  view: appliedView,
+  total,
+  reachableTotal,
+  children,
+}: ListingsShellProps) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   // Controls reflect a choice immediately, while the matching results load.
@@ -129,11 +137,17 @@ export function ListingsShell({ filters: appliedFilters, view: appliedView, tota
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <p aria-live="polite" className="text-[0.9375rem] text-ink">
-              <span className="font-semibold text-navy-deep">{total}</span>{' '}
+              <span className="font-semibold text-navy-deep">{total.toLocaleString('en-US')}</span>{' '}
               {total === 1 ? 'property' : 'properties'}
               {filters.category ? ` · ${filters.category === 'commercial' ? 'Commercial' : 'Residential'}` : ''}
               {pending ? <span className="ml-3 text-slate">Updating…</span> : null}
             </p>
+            {reachableTotal ? (
+              <p className="mt-1 text-[0.8125rem] text-slate">
+                Browse the first {reachableTotal.toLocaleString('en-US')} results, or narrow your search with the
+                filters above to see the rest.
+              </p>
+            ) : null}
             {chips.length > 0 ? (
               <ul className="mt-3 flex flex-wrap items-center gap-2">
                 {chips.map((chip) => (

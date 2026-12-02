@@ -95,3 +95,37 @@ export function ListingsEmpty({ clearHref }: { clearHref: string }) {
     </div>
   )
 }
+
+/**
+ * Listing data could not be retrieved right now (provider limits, timeouts,
+ * or too many requests from this visitor). Offers direct contact instead.
+ */
+export function ListingsUnavailable({ reason }: { reason: 'busy' | 'too-many-requests' }) {
+  return (
+    <section className="bg-white section-y-sm">
+      <div className="container-wi">
+        <div role="status" className="border border-line bg-mist p-8 sm:p-12">
+          <h2 className="text-display-sm text-navy-deep">
+            {reason === 'too-many-requests'
+              ? 'Please wait a moment before searching again.'
+              : 'Listing search is temporarily unavailable.'}
+          </h2>
+          <p className="mt-3 max-w-xl text-slate">
+            {reason === 'too-many-requests'
+              ? 'We received a large number of searches from your connection in a short time. Try again in a few minutes.'
+              : 'Please try again shortly.'}{' '}
+            You can also reach us directly at{' '}
+            <a href={`tel:${primaryPhone.e164}`} className="font-semibold text-navy-deep underline underline-offset-4">
+              {primaryPhone.display}
+            </a>{' '}
+            or{' '}
+            <a href={`mailto:${business.email}`} className="font-semibold text-navy-deep underline underline-offset-4">
+              {business.email}
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}

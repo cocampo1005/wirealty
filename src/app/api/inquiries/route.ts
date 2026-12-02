@@ -1,4 +1,5 @@
 import { deliverInquiry } from '@/lib/email/deliver-inquiry'
+import { RateLimiter, clientAddress } from '@/lib/security/rate-limit'
 import {
   hasErrors,
   normalizeInquiry,
@@ -18,26 +19,7 @@ import {
 // Basic in-memory rate limit: 5 submissions per 10 minutes per client address.
 // This is per server instance; add a shared store (or a WAF rule) if the site
 // is ever deployed across multiple instances.
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_PER_WINDOW = 5
-const attempts = new Map<string, number[]>()
-
-function isRateLimited(key: string, now: number): boolean {
-  const recent = (attempts.get(key) ?? []).filter((time) => now - time < WINDOW_MS)
-  if (recent.length >= MAX_PER_WINDOW) {
-    attempts.set(key, recent)
-    return true
-  }
-  recent.push(now)
-  attempts.set(key, recent)
-  // Opportunistic cleanup so the map cannot grow without bound.
-  if (attempts.size > 5000) {
-    for (const [k, times] of attempts) {
-      if (times.every((time) => now - time >= WINDOW_MS)) attempts.delete(k)
-    }
-  }
-  return false
-}
+const submissions = new RateLimiter(5, 10 * 60 * 1000)
 
 function json(body: InquiryResponse, status: number): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -62,8 +44,7 @@ export async function POST(request: Request): Promise<Response> {
   const errors = validateInquiry(payload)
   if (hasErrors(errors)) return json({ ok: false, code: 'invalid', errors }, 422)
 
-  const client = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  if (isRateLimited(client, Date.now())) return json({ ok: false, code: 'rate_limited' }, 429)
+  if (!submissions.take(clientAddress(request.headers))) return json({ ok: false, code: 'rate_limited' }, 429)
 
   const result = await deliverInquiry(payload)
 

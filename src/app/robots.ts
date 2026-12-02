@@ -12,7 +12,10 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: [{ userAgent: '*', disallow: '/' }] }
   }
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/'] }],
+    // Filtered and paginated searches (/listings?…) are endless URL combinations,
+    // each a live MLS query; /listings itself and listing pages stay crawlable.
+    // Guidance for compliant crawlers only — rate limits are the enforcement.
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/listings?'] }],
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,
   }

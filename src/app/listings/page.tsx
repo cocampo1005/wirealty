@@ -1,7 +1,12 @@
 import Link from 'next/link'
+import { headers } from 'next/headers'
+import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { BridgeUnavailableError } from '@/lib/mls/bridge-client'
+import { isMlsHostAllowed, requestHost } from '@/lib/properties/listing-source'
 import { getPropertyRepository } from '@/lib/properties/repository'
+import { allowListingRequest } from '@/lib/security/rate-limit'
 import { listingsHref, parseListingsQuery, type ListingsView } from '@/lib/properties/search-params'
 import type { PropertySearchFilters, PropertySearchResult } from '@/lib/properties/types'
 import { pageMetadata } from '@/lib/seo/metadata'
@@ -10,7 +15,8 @@ import { cn } from '@/lib/utils/cn'
 import { PageHero } from '@/components/layout/page-hero'
 import { ListingsMapLoader } from '@/components/listings/listings-map-loader'
 import { ListingsShell } from '@/components/listings/listings-shell'
-import { ListingsEmpty, ListingsPending, ListingsSkeleton } from '@/components/listings/listings-states'
+import { ListingsEmpty, ListingsPending, ListingsSkeleton, ListingsUnavailable } from '@/components/listings/listings-states'
+import { SearchResultsNotice } from '@/components/listings/mls-notices'
 import { PropertyCard } from '@/components/listings/property-card'
 import { ArrowLink } from '@/components/ui/arrow-link'
 import { SampleNotice } from '@/components/ui/sample-badge'
@@ -50,14 +56,33 @@ export default function ListingsPage({ searchParams }: PageProps<'/listings'>) {
 }
 
 async function ListingsContent({ searchParams }: Pick<PageProps<'/listings'>, 'searchParams'>) {
+  // Listing data is always fetched per request, never during prerendering.
+  await connection()
   const repository = getPropertyRepository()
   if (!repository.isConfigured) return <ListingsPending />
 
   const { filters, view } = parseListingsQuery(await searchParams)
-  const result = await repository.search(filters)
+
+  if (repository.source === 'mls') {
+    const requestHeaders = await headers()
+    // MLS data is licensed for the declared domain only (Schedule B).
+    if (!isMlsHostAllowed(requestHost(requestHeaders))) return <ListingsPending />
+    // Live MLS searches are rate-limited per visitor (fixtures are local data).
+    if (!allowListingRequest('search', requestHeaders)) {
+      return <ListingsUnavailable reason="too-many-requests" />
+    }
+  }
+
+  let result: PropertySearchResult
+  try {
+    result = await repository.search(filters)
+  } catch (error) {
+    if (error instanceof BridgeUnavailableError) return <ListingsUnavailable reason="busy" />
+    throw error
+  }
 
   return (
-    <ListingsShell filters={filters} view={view} total={result.total}>
+    <ListingsShell filters={filters} view={view} total={result.total} reachableTotal={result.reachableTotal}>
       {repository.source === 'fixture' ? (
         <SampleNotice className="mb-8">
           These are development sample listings, not real properties. The public site shows live MLS data
@@ -80,6 +105,8 @@ async function ListingsContent({ searchParams }: Pick<PageProps<'/listings'>, 's
       )}
 
       <Pagination result={result} filters={filters} view={view} />
+
+      {repository.source === 'mls' ? <SearchResultsNotice retrievedAt={result.retrievedAt} /> : null}
     </ListingsShell>
   )
 }

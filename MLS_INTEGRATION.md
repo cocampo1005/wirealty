@@ -24,10 +24,12 @@ Live MLS data is shown **only** when `LISTINGS_SOURCE=bridge` is set, all three 
 | `fixtures` | Fixtures | None (fixtures are never shown publicly) |
 | `bridge` | Live MIAMI IDX | Live MIAMI IDX, on licensed hosts only |
 
-Production environment (set in Hostinger's panel — never in source control). These are read at **runtime**: changing them needs a restart, not a rebuild.
+**Production is switched on.** The committed `.env.production` sets `LISTINGS_SOURCE=bridge`. It contains nothing secret and is loaded by `next build` / `next start`, never by `next dev`. Live data appears once the Bridge credentials are set in Hostinger's panel. To switch it off without a deploy, set `LISTINGS_SOURCE=off` in the panel and restart; panel values override the file.
+
+Production environment (set in Hostinger's panel; never put the token in source control). These are read at **runtime**: changing them needs a restart, not a rebuild.
 
 ```
-LISTINGS_SOURCE=bridge
+# LISTINGS_SOURCE=bridge comes from .env.production
 BRIDGE_SERVER_TOKEN=<server token>
 BRIDGE_DATASET_ID=miamire
 BRIDGE_API_BASE_URL=https://api.bridgedataoutput.com/api/v2/OData

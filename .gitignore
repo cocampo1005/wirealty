@@ -43,5 +43,6 @@ next-env.d.ts
 # local caches (map source data)
 /.cache/
 
-# keep the env template
+# keep the env template and the (secret-free) production defaults
 !.env.example
+!.env.production

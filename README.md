@@ -39,7 +39,7 @@ Copy `.env.example` to `.env.local`. Nothing is required to run locally.
 | `RESEND_API_KEY` | Server-only key for inquiry email delivery ([Resend](https://resend.com)). |
 | `INQUIRY_FROM_EMAIL` | Verified sender, e.g. `Weston International Realty <website@wirealty.us>`. |
 | `INQUIRY_TO_EMAIL` | Recipient. Defaults to the email in `src/content/business.ts`. |
-| `LISTINGS_SOURCE` | `bridge` enables live MIAMI IDX listings; `fixtures` forces development fixtures. Unset: fixtures in development, none on the public site. Credentials alone never enable live data. |
+| `LISTINGS_SOURCE` | `bridge` enables live MIAMI IDX listings; `fixtures` forces development fixtures. Unset: fixtures in development, none on the public site. Credentials alone never enable live data. Production sets `bridge` in the committed `.env.production`; set `off` in the hosting panel to disable. |
 | `BRIDGE_SERVER_TOKEN` | Server-only Bridge Interactive server token. Runtime variable — set it in the hosting panel, never in source control. |
 | `BRIDGE_DATASET_ID` | `miamire` |
 | `BRIDGE_API_BASE_URL` | `https://api.bridgedataoutput.com/api/v2/OData` |

@@ -20,7 +20,7 @@ export function ExploreAreas({ index }: { index?: string }) {
         </div>
 
         <Reveal className="mt-12 lg:mt-16">
-          <RegionExplorer showImage={false} />
+          <RegionExplorer />
         </Reveal>
       </div>
     </section>

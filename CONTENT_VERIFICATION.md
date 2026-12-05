@@ -134,18 +134,18 @@ Verbatim from the current site (no action beyond a read-through): commercial pag
 
 | # | Item | Status | Action |
 |---|---|---|---|
-| 8.1 | Cities shown: Weston, Plantation, Davie, Fort Lauderdale, Hollywood, Miami | Live | Confirm each is actually served; add or remove cities as needed. |
-| 8.2 | County and city descriptions | Live as drafted | Approve. They contain general geography only — no statistics, yields, demographics or projections. |
-| 8.3 | Palm Beach County | Live, with no city pages | Confirm it should be presented as a service area. |
+| 8.1 | Cities shown: West Palm Beach, Boca Raton (Palm Beach); Weston, Plantation, Davie, Fort Lauderdale, Hollywood (Broward); Miami, Homestead (Miami-Dade) | Live | Confirm each is actually served. West Palm Beach, Boca Raton and Homestead were added in December 2026 (each had more active MIAMI MLS inventory than Weston, Plantation or Davie). Other large markets (Pompano Beach, Miami Beach, Doral, Hialeah) were left off to keep the map legible. |
+| 8.2 | County and city descriptions | Live as drafted | Approve, including the new West Palm Beach, Boca Raton and Homestead copy. They contain general geography only — no statistics, yields, demographics or projections. |
+| 8.3 | Palm Beach County | Live, with West Palm Beach and Boca Raton pages | Confirm it should be presented as a service area. |
 
 ## 9. Photography — `src/content/images.ts`
 
-**Every photograph on the site is a placeholder** under the free Unsplash License (credits and source links: `public/images/placeholder/credits.json`). None shows a Weston listing or transaction.
+**Every photograph on the site is a placeholder** under the free Unsplash License (credits and source links: `public/images/placeholder/credits.json`), **except the city area-guide photos** in `public/images/areas/` (sources in `public/images/areas/credits.json`). Eight of those were supplied by the brokerage, and Boca Raton is a public-domain Wikimedia Commons photo. None shows a Weston listing or transaction.
 
 | # | Note | Action |
 |---|---|---|
-| 9.1 | All 40 images | Replace with approved brokerage photography (actual represented properties first), or approve specific placeholders for launch. |
-| 9.2 | Weston, Plantation and Davie pages | Use the Broward County (Fort Lauderdale skyline) photo because no verified local image is available. Supply local photographs. |
+| 9.1 | All 37 placeholder images | Replace with approved brokerage photography (actual represented properties first), or approve specific placeholders for launch. |
+| 9.2 | City area-guide photos | Weston, Plantation, Davie, Fort Lauderdale, Hollywood, Miami, Homestead and West Palm Beach use photos supplied by the brokerage (December 2026). **Confirm the brokerage holds usage rights for each**; add a `credit` in `src/content/images.ts` if any license requires attribution. The Davie photo shows the Seminole Hard Rock Guitar Hotel on the Seminole Hollywood Reservation, at the Davie–Hollywood line; confirm it is the intended image for Davie. Boca Raton keeps its public-domain Commons photo. |
 | 9.3 | `management-hero`, `type-mixed-use`, `sample-mixed-use-1` | Likely not photographed in Florida. Replace before launch. |
 | 9.4 | `type-retail`, `sample-retail-1` | Show real street scenes with small signage/people. Replace before launch. |
 | 9.5 | Current-site images | The five photos on today's site have unknown licensing (their names suggest stock). Not reused. Confirm rights if any should carry over. |
@@ -170,7 +170,7 @@ Verbatim from the current site (no action beyond a read-through): commercial pag
 
 ## 12. Technical items needing credentials or decisions
 
-- Email delivery provider and sender address (forms report "not sent" until configured).
+- Email delivery: Hostinger SMTP (`SMTP_*`, `INQUIRY_TO_EMAIL`) set in the hosting panel; forms report "not sent" until configured. Verified locally December 2, 2026 — confirm a production test submission arrives.
 - Hosting plan with Node.js support (see README → Deployment).
 - Redirects from old URLs and Search Console verification for the new site.
 - Whether analytics will be used (requires a privacy-policy update).

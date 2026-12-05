@@ -51,7 +51,7 @@ export async function POST(request: Request): Promise<Response> {
   if (result.status === 'sent') return json({ ok: true }, 200)
 
   if (result.status === 'not_configured') {
-    console.warn('[inquiries] Email delivery is not configured (RESEND_API_KEY / INQUIRY_FROM_EMAIL). Inquiry was NOT sent.')
+    console.warn('[inquiries] Email delivery is not configured (SMTP_HOST / SMTP_USER / SMTP_PASSWORD / SMTP_FROM_EMAIL). Inquiry was NOT sent.')
     return json({ ok: false, code: 'not_configured' }, 503)
   }
 

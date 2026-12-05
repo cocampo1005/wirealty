@@ -228,42 +228,6 @@
     "locationVerified": true
   },
   {
-    "file": "area-miami.jpg",
-    "slot": "area-miami",
-    "photographer": "Avi Werde",
-    "photographerUrl": "https://unsplash.com/@aviwerde",
-    "sourceUrl": "https://unsplash.com/photos/HI4nq3HjImU",
-    "license": "Unsplash License",
-    "width": 1600,
-    "height": 1067,
-    "description": "Miami skyline towers rising behind palm trees and a waterfront home, seen from Star Island in Miami Beach.",
-    "locationVerified": true
-  },
-  {
-    "file": "area-fort-lauderdale.jpg",
-    "slot": "area-fort-lauderdale",
-    "photographer": "Luiz Cent",
-    "photographerUrl": "https://unsplash.com/@luizcent",
-    "sourceUrl": "https://unsplash.com/photos/xFSk-1py60Y",
-    "license": "Unsplash License",
-    "width": 1600,
-    "height": 1199,
-    "description": "Top-down aerial view of the winding Tarpon River and waterfront homes in Fort Lauderdale, Florida.",
-    "locationVerified": true
-  },
-  {
-    "file": "area-hollywood.jpg",
-    "slot": "area-hollywood",
-    "photographer": "Zachary Kadolph",
-    "photographerUrl": "https://unsplash.com/@zacharykadolph",
-    "sourceUrl": "https://unsplash.com/photos/yt7BjQvPGFQ",
-    "license": "Unsplash License",
-    "width": 1600,
-    "height": 1067,
-    "description": "Elevated view of Hollywood Beach, Florida, with palm trees, a lifeguard stand, beachgoers and the ocean.",
-    "locationVerified": true
-  },
-  {
     "file": "area-suburban.jpg",
     "slot": "area-suburban",
     "photographer": "Robert Bye",

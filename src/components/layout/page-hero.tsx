@@ -74,6 +74,20 @@ export function PageHero({ eyebrow, title, children, actions, image, size = 'tal
           ) : null}
         </div>
       </div>
+
+      {image?.credit ? (
+        <p className="absolute right-4 bottom-3 max-w-[calc(100%-2rem)] truncate text-right text-[0.6875rem] text-white/55 sm:right-6">
+          Photo:{' '}
+          <a
+            href={image.credit.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-2 transition-colors hover:text-white hover:underline"
+          >
+            {image.credit.author}, {image.credit.license}
+          </a>
+        </p>
+      ) : null}
     </section>
   )
 }

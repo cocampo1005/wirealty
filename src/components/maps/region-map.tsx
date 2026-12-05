@@ -10,14 +10,20 @@ interface RegionMapProps {
   onCountySelect?: (slug: string) => void
   /** Markers, labels and pins rendered above the geometry (in viewBox units). */
   children?: ReactNode
+  /**
+   * Accessible name for maps whose children include links. Without it the
+   * SVG is decorative (hidden from assistive technology).
+   */
+  label?: string
   className?: string
 }
 
 /**
  * Base map of Palm Beach, Broward and Miami-Dade counties.
  * Geometry comes from U.S. Census Bureau cartographic boundary files
- * (see scripts/build-map-data.mjs). The SVG is decorative for assistive
- * technology — callers provide equivalent list-based controls.
+ * (see scripts/build-map-data.mjs). The geometry is decorative for assistive
+ * technology — callers provide equivalent list-based controls. Pass `label`
+ * when the children contain links, so they stay reachable.
  */
 export function RegionMap({
   activeCounty,
@@ -25,6 +31,7 @@ export function RegionMap({
   onCountyHover,
   onCountySelect,
   children,
+  label,
   className,
 }: RegionMapProps) {
   const interactive = Boolean(onCountySelect)
@@ -32,17 +39,16 @@ export function RegionMap({
   return (
     <svg
       viewBox={`0 0 ${mapViewBox.width} ${mapViewBox.height}`}
-      aria-hidden
-      focusable="false"
+      {...(label ? { role: 'group', 'aria-label': label } : { 'aria-hidden': true, focusable: 'false' })}
       className={cn('block h-full w-full select-none', className)}
     >
-      <g>
+      <g aria-hidden>
         {contextShapes.map((shape) => (
           <path key={shape.name} d={shape.path} className="fill-mist-deep stroke-white" strokeWidth={1.5} />
         ))}
       </g>
 
-      <g>
+      <g aria-hidden>
         {countyShapes.map((county) => {
           const active = county.slug === activeCounty
           const hovered = county.slug === hoveredCounty

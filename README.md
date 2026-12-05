@@ -36,8 +36,9 @@ Copy `.env.example` to `.env.local`. Nothing is required to run locally.
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, sitemap and Open Graph tags. Defaults to `https://wirealty.us`. |
 | `NEXT_PUBLIC_SHOW_SAMPLE_CONTENT` | `true` / `false`. Overrides the sample-content default (see below). |
-| `RESEND_API_KEY` | Server-only key for inquiry email delivery ([Resend](https://resend.com)). |
-| `INQUIRY_FROM_EMAIL` | Verified sender, e.g. `Weston International Realty <website@wirealty.us>`. |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` | Hostinger SMTP server (`smtp.hostinger.com`, `465`, `true`). |
+| `SMTP_USER` / `SMTP_PASSWORD` | Server-only mailbox login for inquiry email delivery. Set in the hosting panel, never in source control. |
+| `SMTP_FROM_EMAIL` | Sender address (normally the same mailbox), shown as "Weston International Realty". |
 | `INQUIRY_TO_EMAIL` | Recipient. Defaults to the email in `src/content/business.ts`. |
 | `LISTINGS_SOURCE` | `bridge` enables live MIAMI IDX listings; `fixtures` forces development fixtures. Unset: fixtures in development, none on the public site. Credentials alone never enable live data. Production sets `bridge` in the committed `.env.production`; set `off` in the hosting panel to disable. |
 | `BRIDGE_SERVER_TOKEN` | Server-only Bridge Interactive server token. Runtime variable — set it in the hosting panel, never in source control. |
@@ -144,9 +145,9 @@ County boundaries are U.S. Census Bureau cartographic boundary files (2023, 1:50
 
 ## Forms and email
 
-All forms post to `POST /api/inquiries`, which validates the payload, applies a honeypot and timing check, rate-limits per address (in-memory, per server instance) and sends the email through Resend.
+All forms post to `POST /api/inquiries`, which validates the payload, applies a honeypot and timing check, rate-limits per address (in-memory, per server instance) and sends the email through the brokerage's Hostinger mailbox over SMTP ([Nodemailer](https://nodemailer.com), `src/lib/email/deliver-inquiry.ts`). Messages come from `SMTP_FROM_EMAIL`, go to `INQUIRY_TO_EMAIL`, and set the visitor's address as Reply-To.
 
-The form only shows "sent" after the provider accepts the message. **Until `RESEND_API_KEY` and `INQUIRY_FROM_EMAIL` are set, every submission shows an explicit "not sent" message with the phone number and a pre-filled email link** — a lead is never dropped silently. To use a different provider (for example the SMTP mailbox that comes with the domain), replace the body of `deliverInquiry()` in `src/lib/email/deliver-inquiry.ts`.
+The form only shows "sent" after the SMTP server accepts the message for the recipient. **Until the `SMTP_*` variables are set, or if the server rejects the login, times out (10 s) or refuses the message, the visitor sees an explicit "not sent" message with the phone number and a pre-filled email link** — a lead is never dropped silently. Server logs record only the failure category and SMTP code, never credentials or message content.
 
 ## Deployment
 
@@ -175,7 +176,7 @@ Also confirm before launch: `NEXT_PUBLIC_SITE_URL` is the final origin, redirect
 
 | Item | Status |
 |---|---|
-| Inquiry email delivery | Not configured — needs `RESEND_API_KEY` + `INQUIRY_FROM_EMAIL` (or another provider) |
+| Inquiry email delivery | Hostinger SMTP — needs the `SMTP_*` variables and `INQUIRY_TO_EMAIL` in the hosting panel |
 | MLS listing feed | Bridge Interactive (MIAMI IDX) implemented and tested locally; **not enabled in production** until compliance review — see `MLS_INTEGRATION.md` |
 | Street-level listing maps | Not included — choose a map provider together with the MLS feed |
 | Analytics | None installed (update the privacy policy if added) |

@@ -9,9 +9,27 @@ import type { PropertyImage } from '@/lib/properties/types'
  * approved brokerage photography before launch: add the new file under
  * /public/images, then update the matching entry here (src, alt, width, height).
  */
-export type SiteImage = PropertyImage
+export type SiteImage = PropertyImage & {
+  /** Attribution shown with the photo when its license requires one. */
+  credit?: ImageCredit
+}
+
+export interface ImageCredit {
+  author: string
+  license: string
+  /** Where the photo (and its license terms) can be found. */
+  sourceUrl: string
+}
 
 const dir = '/images/placeholder'
+
+/**
+ * Area-guide city photographs (public/images/areas, sources in credits.json):
+ * supplied by the brokerage, plus one public-domain Wikimedia Commons photo.
+ * Any photo whose license requires attribution must carry a `credit`, which
+ * the page hero displays.
+ */
+const areasDir = '/images/areas'
 
 export const images = {
   heroInvestment: {
@@ -128,23 +146,66 @@ export const images = {
     width: 1600,
     height: 1143,
   },
-  areaMiami: {
-    src: `${dir}/area-miami.jpg`,
-    alt: 'Miami skyline towers rising behind palm trees and a waterfront home, seen from Star Island in Miami Beach.',
+  // City area-guide photos supplied by the brokerage (public/images/areas).
+  areaWeston: {
+    src: `${areasDir}/weston-florida-palm-lined-shopping-street.webp`,
+    alt: 'Palm-lined street with Mediterranean-style shops and flowering planters in Weston, Florida.',
     width: 1600,
-    height: 1067,
+    height: 1054,
+  },
+  areaPlantation: {
+    src: `${areasDir}/plantation-florida-aerial-tree-lined-neighborhoods.webp`,
+    alt: 'Aerial view of tree-lined residential streets and homes in Plantation, Florida.',
+    width: 2048,
+    height: 1364,
+  },
+  areaDavie: {
+    src: `${areasDir}/davie-florida-seminole-hard-rock-guitar-hotel.webp`,
+    alt: 'The Guitar Hotel at Seminole Hard Rock rising above a lake and greenery near Davie, Florida.',
+    width: 1920,
+    height: 788,
   },
   areaFortLauderdale: {
-    src: `${dir}/area-fort-lauderdale.jpg`,
-    alt: 'Top-down aerial view of the winding Tarpon River and waterfront homes in Fort Lauderdale, Florida.',
-    width: 1600,
-    height: 1199,
+    src: `${areasDir}/fort-lauderdale-florida-intracoastal-waterway-aerial.webp`,
+    alt: 'Aerial view of the Intracoastal Waterway, waterfront homes, boats and the Fort Lauderdale skyline.',
+    width: 2000,
+    height: 1125,
   },
   areaHollywood: {
-    src: `${dir}/area-hollywood.jpg`,
-    alt: 'Elevated view of Hollywood Beach, Florida, with palm trees, a lifeguard stand, beachgoers and the ocean.',
-    width: 1600,
-    height: 1067,
+    src: `${areasDir}/hollywood-florida-beach-broadwalk-aerial.webp`,
+    alt: 'Aerial view of Hollywood Beach, Florida, with the Broadwalk, palm trees and turquoise ocean.',
+    width: 1920,
+    height: 1280,
+  },
+  areaMiami: {
+    src: `${areasDir}/miami-florida-waterfront-skyline-dusk.webp`,
+    alt: 'Miami waterfront high-rises and a marina reflected in the bay at dusk.',
+    width: 1920,
+    height: 1080,
+  },
+  areaWestPalmBeach: {
+    src: `${areasDir}/west-palm-beach-florida-downtown-waterfront.jpg`,
+    alt: 'Downtown West Palm Beach high-rises and palm-lined waterfront promenade along the Lake Worth Lagoon at golden hour.',
+    width: 1200,
+    height: 627,
+  },
+  areaHomestead: {
+    src: `${areasDir}/homestead-florida-aerial-residential-community.webp`,
+    alt: 'Aerial view of a residential community beside a canal and palm-lined road in Homestead, Florida.',
+    width: 1240,
+    height: 827,
+  },
+  // Wikimedia Commons, public domain (public/images/areas/credits.json).
+  areaBocaRaton: {
+    src: `${areasDir}/boca-raton-florida-downtown-intracoastal-waterway.jpg`,
+    alt: 'The Intracoastal Waterway and downtown Boca Raton, seen from the Gumbo Limbo observation tower.',
+    width: 2000,
+    height: 1333,
+    credit: {
+      author: "AZ'sReincarnation",
+      license: 'Public domain',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:DowntownBocaRaton.JPG',
+    },
   },
   areaSuburban: {
     src: `${dir}/area-suburban.jpg`,

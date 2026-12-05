@@ -90,7 +90,7 @@ export const cities: City[] = [
       'Weston is a master-planned city on the western edge of Broward County, where the suburbs meet the Everglades. It is known for its residential neighborhoods, lakes and landscaped streets, along with office and retail centers serving the community.',
       'Whether you are buying or selling a home in Weston, looking for commercial space, or need a property managed, we can help you take the next step.',
     ],
-    image: images.areaBroward, // [CONFIRM] replace with an approved local photograph
+    image: images.areaWeston,
   },
   {
     kind: 'city',
@@ -103,7 +103,7 @@ export const cities: City[] = [
       'Plantation lies in central Broward County, immediately west of Fort Lauderdale. Established residential neighborhoods sit alongside office parks, retail corridors and medical and professional space.',
       'We assist buyers, sellers, tenants and property owners in Plantation with both residential and commercial real estate.',
     ],
-    image: images.areaBroward, // [CONFIRM] replace with an approved local photograph
+    image: images.areaPlantation,
   },
   {
     kind: 'city',
@@ -116,7 +116,7 @@ export const cities: City[] = [
       'Davie is a town in central Broward County, south of Plantation and west of Fort Lauderdale and Hollywood. It combines residential areas — including larger-lot and equestrian properties — with college campuses and commercial corridors.',
       'From homes to retail, office and industrial space, we can help you evaluate opportunities in Davie.',
     ],
-    image: images.areaBroward, // [CONFIRM] replace with an approved local photograph
+    image: images.areaDavie,
   },
   {
     kind: 'city',
@@ -157,13 +157,48 @@ export const cities: City[] = [
     ],
     image: images.areaMiami,
   },
-]
-
-/** Non-interactive orientation labels on the map (no pages). */
-export const referencePlaces: { name: string; coordinates: { lat: number; lng: number } }[] = [
-  { name: 'West Palm Beach', coordinates: { lat: 26.7153, lng: -80.0534 } },
-  { name: 'Boca Raton', coordinates: { lat: 26.3683, lng: -80.1289 } },
-  { name: 'Homestead', coordinates: { lat: 25.4687, lng: -80.4776 } },
+  // Palm Beach County and southern Miami-Dade, chosen for their share of active
+  // MIAMI MLS inventory (each larger than Weston, Plantation or Davie in
+  // December 2026) and to give every county at least one city.
+  {
+    kind: 'city',
+    slug: 'west-palm-beach',
+    name: 'West Palm Beach',
+    countySlug: 'palm-beach-county',
+    coordinates: { lat: 26.7153, lng: -80.0534 },
+    summary: 'The Palm Beach County seat, on the Intracoastal Waterway across from the Town of Palm Beach.',
+    overview: [
+      'West Palm Beach is the seat of Palm Beach County. Its downtown sits on the Lake Worth Lagoon, part of the Intracoastal Waterway, across from the Town of Palm Beach, surrounded by historic neighborhoods, waterfront condominiums and commercial corridors.',
+      'We assist clients in West Palm Beach with commercial property, investment real estate and residential purchases and sales.',
+    ],
+    image: images.areaWestPalmBeach,
+  },
+  {
+    kind: 'city',
+    slug: 'boca-raton',
+    name: 'Boca Raton',
+    countySlug: 'palm-beach-county',
+    coordinates: { lat: 26.3683, lng: -80.1289 },
+    summary: 'A coastal city at the southern end of Palm Beach County, bordering Broward County.',
+    overview: [
+      'Boca Raton sits on the Atlantic coast at the southern end of Palm Beach County, just north of Broward County. Its downtown, beaches, the Intracoastal Waterway and office and corporate parks give the city a broad mix of residential and commercial property.',
+      'Whether you are buying or selling a home, leasing or acquiring commercial space, or need a property managed in Boca Raton, we can help.',
+    ],
+    image: images.areaBocaRaton,
+  },
+  {
+    kind: 'city',
+    slug: 'homestead',
+    name: 'Homestead',
+    countySlug: 'miami-dade-county',
+    coordinates: { lat: 25.4687, lng: -80.4776 },
+    summary: 'A southern Miami-Dade city between Miami and the Florida Keys, near two national parks.',
+    overview: [
+      'Homestead lies in southern Miami-Dade County, on the route to the Florida Keys and close to Everglades and Biscayne national parks. Its historic downtown along Krome Avenue is surrounded by residential communities and the agricultural land of the Redland.',
+      'From homes to commercial and investment property, we can help you evaluate opportunities in Homestead.',
+    ],
+    image: images.areaHomestead,
+  },
 ]
 
 export const areas: Area[] = [...counties, ...cities]

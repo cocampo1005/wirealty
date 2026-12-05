@@ -1,0 +1,98 @@
+[
+  {
+    "file": "weston-florida-palm-lined-shopping-street.webp",
+    "slot": "area-weston",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 1600,
+    "height": 1054,
+    "description": "Palm-lined street with Mediterranean-style shops and flowering planters in Weston, Florida.",
+    "locationVerified": false
+  },
+  {
+    "file": "plantation-florida-aerial-tree-lined-neighborhoods.webp",
+    "slot": "area-plantation",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 2048,
+    "height": 1364,
+    "description": "Aerial view of tree-lined residential streets and homes in Plantation, Florida.",
+    "locationVerified": false
+  },
+  {
+    "file": "davie-florida-seminole-hard-rock-guitar-hotel.webp",
+    "slot": "area-davie",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 1920,
+    "height": 788,
+    "description": "The Guitar Hotel at Seminole Hard Rock rising above a lake and greenery near Davie, Florida (Seminole Hollywood Reservation, at the Davie–Hollywood line).",
+    "locationVerified": false
+  },
+  {
+    "file": "fort-lauderdale-florida-intracoastal-waterway-aerial.webp",
+    "slot": "area-fort-lauderdale",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 2000,
+    "height": 1125,
+    "description": "Aerial view of the Intracoastal Waterway, waterfront homes, boats and the Fort Lauderdale skyline. Re-encoded to remove camera metadata.",
+    "locationVerified": false
+  },
+  {
+    "file": "hollywood-florida-beach-broadwalk-aerial.webp",
+    "slot": "area-hollywood",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 1920,
+    "height": 1280,
+    "description": "Aerial view of Hollywood Beach, Florida, with the Broadwalk, palm trees and turquoise ocean.",
+    "locationVerified": false
+  },
+  {
+    "file": "miami-florida-waterfront-skyline-dusk.webp",
+    "slot": "area-miami",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 1920,
+    "height": 1080,
+    "description": "Miami waterfront high-rises and a marina reflected in the bay at dusk.",
+    "locationVerified": false
+  },
+  {
+    "file": "homestead-florida-aerial-residential-community.webp",
+    "slot": "area-homestead",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 1240,
+    "height": 827,
+    "description": "Aerial view of a residential community beside a canal and palm-lined road in Homestead, Florida.",
+    "locationVerified": false
+  },
+  {
+    "file": "west-palm-beach-florida-downtown-waterfront.jpg",
+    "slot": "area-west-palm-beach",
+    "source": "Supplied by Weston International Realty (December 2026)",
+    "license": "Client-supplied — usage rights to be confirmed by the brokerage",
+    "width": 1200,
+    "height": 627,
+    "description": "Downtown West Palm Beach high-rises and palm-lined waterfront promenade along the Lake Worth Lagoon at golden hour.",
+    "locationVerified": false
+  },
+  {
+    "file": "boca-raton-florida-downtown-intracoastal-waterway.jpg",
+    "slot": "area-boca-raton",
+    "title": "DowntownBocaRaton",
+    "photographer": "AZ'sReincarnation",
+    "photographerUrl": "https://commons.wikimedia.org/wiki/File:DowntownBocaRaton.JPG",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:DowntownBocaRaton.JPG",
+    "license": "Public domain",
+    "licenseUrl": null,
+    "modifications": "Resized to 2000px wide and re-encoded; metadata removed.",
+    "width": 2000,
+    "height": 1333,
+    "description": "The Intracoastal Waterway and downtown Boca Raton, seen from the Gumbo Limbo observation tower.",
+    "locationBasis": "Photographer's description (view northwest from Gumbo Limbo's observation tower, 2008).",
+    "locationVerified": true
+  }
+]
